@@ -1,15 +1,22 @@
 'use client'
 
 import { ArrowRight } from 'lucide-react'
-import { useActionState } from 'react'
+import { useActionState, useSyncExternalStore } from 'react'
 import { startSession } from '@/app/actions'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { MAX_NAME_LENGTH } from '@/lib/validation'
 
+const subscribeNoop = () => () => {}
+
 export function NameForm({ next, inviteCode }: { next?: string; inviteCode?: string }) {
   const [state, action, pending] = useActionState(startSession, undefined)
+  const hydrated = useSyncExternalStore(
+    subscribeNoop,
+    () => true,
+    () => false,
+  )
 
   return (
     <form action={action} className="flex flex-col gap-5">
@@ -24,18 +31,24 @@ export function NameForm({ next, inviteCode }: { next?: string; inviteCode?: str
       <input type="hidden" name="next" value={next ?? ''} />
       <div className="flex flex-col gap-2">
         <Label htmlFor="displayName">Display name</Label>
-        <Input
-          id="displayName"
-          name="displayName"
-          placeholder="e.g. Priya Sharma"
-          autoComplete="name"
-          maxLength={MAX_NAME_LENGTH}
-          required
-          dir="auto"
-          aria-invalid={Boolean(state?.error)}
-          aria-describedby={state?.error ? 'name-error' : undefined}
-          className="h-10"
-        />
+        {/* Password-manager extensions mutate this field before hydration, so it is rendered client-only. */}
+        {hydrated ? (
+          <Input
+            id="displayName"
+            name="displayName"
+            placeholder="e.g. Priya Sharma"
+            autoComplete="name"
+            maxLength={MAX_NAME_LENGTH}
+            required
+            dir="auto"
+            aria-invalid={Boolean(state?.error)}
+            aria-describedby={state?.error ? 'name-error' : undefined}
+            className="h-10"
+            suppressHydrationWarning
+          />
+        ) : (
+          <div aria-hidden="true" className="h-10 w-full rounded-lg border border-input" />
+        )}
         {state?.error && (
           <p id="name-error" role="alert" className="text-sm text-destructive">
             {state.error}
