@@ -24,17 +24,20 @@ A focused, real-time web communication space built for structured discussions, p
 ## Getting Started Locally
 
 1. **Clone the repository**
+   
    ```bash
    git clone [https://github.com/karan1043/chit-chat-application.git](https://github.com/karan1043/chit-chat-application.git)
    cd chit-chat-application
 
 
 2. **Install Dependencies**
+   
    '''bash
    pnpm install
 
 
 3. **Run the Dwvelopment Serever**
+   
    '''bash
    pnpm dev
 
@@ -45,5 +48,5 @@ A focused, real-time web communication space built for structured discussions, p
 
 
 
-**AUTHOR**
+**AUTHOR**  --
 **KARAN CHUGH**
